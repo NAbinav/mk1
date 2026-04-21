@@ -2,25 +2,14 @@ ENTRY(_start)
 
 SECTIONS
 {
-    . = 1M;
-
-    .multiboot : {
-        *(.multiboot)
-    }
+    . = 0x100000;
 
     .text : {
+        *(.multiboot)
         *(.text)
     }
 
-    .rodata : {
-        *(.rodata)
-    }
-
-    .data : {
-        *(.data)
-    }
-
-    .bss : {
-        *(.bss)
-    }
+    .rodata : { *(.rodata*) }
+    .data :   { *(.data) }
+    .bss :    { *(.bss) }
 }
