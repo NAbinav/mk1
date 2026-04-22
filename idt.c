@@ -29,12 +29,31 @@ void timer_handler() {
   vga[5] = 0x07;
   outb(0x20, 0x20);
 }
+char scancode_to_ascii[] = {
+    0,   0,   '1', '2', '3', '4', '5', '6', '7', '8', '9',  '0', '-', '=',  0,
+    0,   'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p',  '[', ']', 0,    0,
+    'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0,   '\\', 'z',
+    'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0,   0,    0,   ' '};
 
+int c = 8;
+void keyboard_handler() {
+  volatile char *vga = (volatile char *)0xB8000;
+  uint8_t val = inb(0x60);
+  outb(0x20, 0x20);
+  char ch = scancode_to_ascii[val];
+  if (ch == 0) {
+    return;
+  }
+  vga[c++] = ch;
+  vga[c++] = 0x07; // red color so it's obvious
+}
 void idt_init() {
-  set_entry(0, divide_error);
-  extern uint8_t idt_descriptor[];
-  asm volatile("lidt idt_descriptor");
+  // set_entry(0, divide_error);
   pic_init();
-  set_entry(32, timer_handler); // IRQ0 = timer = IDT 32
-  asm volatile("sti");          // enable interrupts
+  extern void timer_stub();
+  extern void keyboard_stub();
+  set_entry(32, timer_stub); // IRQ0 = timer = IDT 32
+  set_entry(33, keyboard_stub);
+  asm volatile("lidt (idt_descriptor)");
+  asm volatile("sti"); // enable interrupts
 }

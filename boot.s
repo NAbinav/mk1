@@ -56,3 +56,18 @@ idt_descriptor:
     .word (256 * 8 - 1)
     .long idt
 idt_end:
+
+.global timer_stub
+timer_stub:
+    pusha
+    call timer_handler
+    popa
+    iret
+
+.global keyboard_stub
+keyboard_stub:
+    pusha
+    call keyboard_handler
+    popa
+    iret
+
