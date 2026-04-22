@@ -18,7 +18,14 @@
 
 _start:
     mov $stack_top, %esp
-    call kernel_main
+    lgdt gdt_descriptor
+    mov $0x10, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %ss
+    ljmp $0x08, $next
+    next:
+        call kernel_main
 
 hang:
     hlt
@@ -29,3 +36,16 @@ hang:
 stack_bottom:
     .skip 16384
 stack_top:
+
+.section .data
+
+gdt:
+    .quad 0x0000000000000000
+    .quad 0x00cf9a000000ffff
+    .quad 0x00cf92000000ffff
+gdt_end:
+gdt_descriptor:
+    .word (gdt_end - gdt - 1)  
+    .long gdt
+
+
