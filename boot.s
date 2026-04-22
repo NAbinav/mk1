@@ -14,7 +14,9 @@
 
 .section .text
 .global _start
+.global idt_descriptor
 .extern kernel_main
+.extern idt
 
 _start:
     mov $stack_top, %esp
@@ -49,3 +51,8 @@ gdt_descriptor:
     .long gdt
 
 
+.section .data
+idt_descriptor:
+    .word (256 * 8 - 1)
+    .long idt
+idt_end:
