@@ -41,7 +41,6 @@ void keyboard_handler() {
   volatile char *vga = (volatile char *)0xB8000;
   uint8_t val = inb(0x60);
   outb(0x20, 0x20);
-  scancode_to_ascii[0x1C] = '\n';
   char ch = scancode_to_ascii[val];
   if (ch == 0) {
     return;
@@ -50,9 +49,13 @@ void keyboard_handler() {
     newline();
     return;
   }
+  if (ch == '\b') {
+    backspace();
+    return;
+  }
 
   vga[(row * 80 + col) * 2] = ch;
-  vga[(row * 80 + col) * 2 + 1] = 0x07; // red color so it's obvious
+  vga[(row * 80 + col) * 2 + 1] = 0x07;
   col++;
   if (col >= 80)
     newline();
