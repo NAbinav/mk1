@@ -1,5 +1,7 @@
+#include "keyboard.h"
 #include "pic.h"
 #include "port.h"
+#include "vga.h"
 #include <stdint.h>
 typedef struct {
   uint16_t offset_1;
@@ -25,27 +27,35 @@ void set_entry(int n, void (*handler)()) {
 
 void timer_handler() {
   volatile char *vga = (volatile char *)0xB8000;
-  vga[4] = 'T';
-  vga[5] = 0x07;
+  // vga[4] = 'T';
+  // vga[5] = 0x07;
   outb(0x20, 0x20);
 }
-char scancode_to_ascii[] = {
-    0,   0,   '1', '2', '3', '4', '5', '6', '7', '8', '9',  '0', '-', '=',  0,
-    0,   'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p',  '[', ']', 0,    0,
-    'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0,   '\\', 'z',
-    'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0,   0,    0,   ' '};
 
-int c = 8;
+void newline() {
+  row++;
+  col = 0;
+}
+
 void keyboard_handler() {
   volatile char *vga = (volatile char *)0xB8000;
   uint8_t val = inb(0x60);
   outb(0x20, 0x20);
+  scancode_to_ascii[0x1C] = '\n';
   char ch = scancode_to_ascii[val];
   if (ch == 0) {
     return;
   }
-  vga[c++] = ch;
-  vga[c++] = 0x07; // red color so it's obvious
+  if (ch == '\n') {
+    newline();
+    return;
+  }
+
+  vga[(row * 80 + col) * 2] = ch;
+  vga[(row * 80 + col) * 2 + 1] = 0x07; // red color so it's obvious
+  col++;
+  if (col >= 80)
+    newline();
 }
 void idt_init() {
   // set_entry(0, divide_error);
