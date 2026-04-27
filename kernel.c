@@ -1,14 +1,16 @@
+#include "kernel.h"
+#include "memory.h"
 #include "vga.h"
 extern void idt_init();
-void kernel_main(void) {
+void kernel_main(multiboot_info_t *mb) {
   idt_init();
-  volatile char *vga = (volatile char *)0xB8000;
-  const char *msg = "Welcome to MK1 OS...\n";
+  if (!(mb->flags & (1 << 6)))
+    return;
+
   vga_init();
-  for (int i = 0; msg[i] != '\0'; i++) {
-    vga[i * 2] = msg[i];
-    vga[i * 2 + 1] = 0x07;
-  }
+  display("Welcome to MK1 OS\n");
+  display("Memory map loaded\n");
+  display_RAM(mb);
 
   while (1)
     ;

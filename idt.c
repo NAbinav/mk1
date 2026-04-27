@@ -32,11 +32,6 @@ void timer_handler() {
   outb(0x20, 0x20);
 }
 
-void newline() {
-  row++;
-  col = 0;
-}
-
 void keyboard_handler() {
   volatile char *vga = (volatile char *)0xB8000;
   uint8_t val = inb(0x60);

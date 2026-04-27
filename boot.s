@@ -27,6 +27,7 @@ _start:
     mov %ax, %ss
     ljmp $0x08, $next
     next:
+        push %ebx
         call kernel_main
 
 hang:
