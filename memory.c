@@ -26,3 +26,22 @@ void display_RAM(multiboot_info_t *mb) {
     entry = (mmap_entry_t *)((uint32_t)entry + entry->entry_size + 4);
   }
 }
+uint32_t pmm_alloc_page() {
+  for (int i = 0; i < 32728; i++) {
+    if (bitmap[i] != 0xFFFFFFFF) {
+      for (int j = 0; j < 32; j++) {
+        if ((bitmap[i] >> j & 1) == 0) {
+          bitmap[i] = bitmap[i] | 1 << j;
+          return (i * 32 + j) * 4096;
+        }
+      }
+    }
+  }
+}
+
+void pmm_free_page(uint32_t addr) {
+  uint32_t page_index = addr / 4096;
+  uint32_t bitmap_index = page_index / 32;
+  uint32_t bit_index = page_index % 32;
+  bitmap[bitmap_index] &= ~(1 << bit_index);
+}
