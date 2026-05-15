@@ -12,4 +12,6 @@ SECTIONS
     .rodata : { *(.rodata*) }
     .data :   { *(.data) }
     .bss :    { *(.bss) }
+
+    _kernel_end = .;
 }
