@@ -17,3 +17,9 @@ void write_char(char c) {
     ;
   outb(COM1, c);
 }
+
+void serial_write_str(const char *str) {
+  for (int i = 0; str[i] != '\0'; i++) {
+    write_char(str[i]);
+  }
+}

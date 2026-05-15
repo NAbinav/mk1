@@ -7,19 +7,18 @@ extern void idt_init();
 void kernel_main(multiboot_info_t *mb) {
   idt_init();
   serial_init();
-  write_char('S');
-  write_char('E');
-  write_char('R');
-  write_char('I');
-  write_char('A');
-  write_char('L');
-  write_char('\n');
+  serial_write_str("SERIAL INITIALIZED\n");
+
   if (!(mb->flags & (1 << 6)))
     return;
-  paging_init();
-  pmm_init(mb);
+
   vga_init();
   display("Welcome to MK1 OS\n");
+  display("Multiboot info at: 0x");
+  display_hex((uint32_t)mb);
+  display("\n");
+
+  pmm_init(mb);
   display("Memory map loaded\n");
   display_RAM(mb);
 
@@ -50,6 +49,10 @@ void kernel_main(multiboot_info_t *mb) {
   } else {
     display("PMM TEST FAILED\n");
   }
+
+  display("Enabling Paging...\n");
+  paging_init();
+  display("Paging enabled successfully!\n");
 
   while (1)
     ;
