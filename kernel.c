@@ -1,5 +1,6 @@
 #include "kernel.h"
 #include "memory.h"
+#include "paging.h"
 #include "serial.h"
 #include "vga.h"
 extern void idt_init();
@@ -15,7 +16,7 @@ void kernel_main(multiboot_info_t *mb) {
   write_char('\n');
   if (!(mb->flags & (1 << 6)))
     return;
-
+  paging_init();
   pmm_init(mb);
   vga_init();
   display("Welcome to MK1 OS\n");
